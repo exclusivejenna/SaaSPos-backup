@@ -1,0 +1,43 @@
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: saaspos-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "SaaSPos@12345"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - saaspos-network
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: saaspos-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: saaspos
+      RABBITMQ_DEFAULT_PASS: SaaSPos@12345
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - saaspos-network
+    restart: unless-stopped
+
+volumes:
+
+  sqlserver_data:
+    name: saaspos_sqlserver_data
+
+  rabbitmq_data:
+    name: saaspos_rabbitmq_data
+
+networks:
+
+  saaspos-network:
+    name: saaspos-network
